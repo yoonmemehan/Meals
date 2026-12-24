@@ -1,0 +1,1492 @@
+﻿@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Canteen Portal</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Padauk:wght@400;700&display=swap" rel="stylesheet">
+  <!-- FontAwesome 6 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <!-- jQuery 3.7.1 -->
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <!-- QRCode.js -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <!-- jsQR for real webcam QR scanning -->
+  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+  <!-- SheetJS (xlsx) -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+
+  <style>
+    body { font-family: 'Inter', 'Padauk', sans-serif; }
+    .fade-in { animation: fadeIn 0.25s ease-out; }
+    @@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    .admin-nav-link.active { background-color: #4f46e5; color: #ffffff; }
+    .user-nav-link.active { background-color: #ecfdf5; color: #059669; font-weight: 600; border-right: 3px solid #059669; }
+    .pw-bar { transition: width 0.25s ease, background-color 0.25s ease; }
+    .qr-box img, .qr-box canvas { margin: 0 auto; border-radius: 12px; border: 4px solid #fff; box-shadow: 0 4px 16px rgba(0,0,0,0.08); }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen">
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed top-5 right-5 z-[9999] flex flex-col gap-2 max-w-xs w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- 1. ROLE-SEPARATED LANDING PAGE (HOME) -->
+  <div id="landing-screen" class="min-h-screen flex flex-col justify-between relative bg-cover bg-center bg-no-repeat" style="background-image: url('https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=1920&q=80');">
+    <div class="absolute inset-0 bg-gradient-to-br from-slate-950/85 via-slate-900/75 to-emerald-950/80 backdrop-blur-[2px]"></div>
+
+    <!-- Top Bar -->
+    <header class="relative z-10 w-full max-w-6xl mx-auto px-6 py-5 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center shadow-lg">
+          <i class="fa-solid fa-utensils text-lg"></i>
+        </div>
+        <div>
+          <span class="font-extrabold text-white text-base tracking-tight block leading-none">Smart Canteen</span>
+          <span class="text-[11px] text-emerald-300 font-medium">Meal Ordering &amp; Wellness</span>
+        </div>
+      </div>
+      <div class="hidden sm:flex items-center gap-2 text-xs font-semibold text-emerald-200 bg-white/10 backdrop-blur-md border border-white/20 px-3.5 py-1.5 rounded-full">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> Pre-Order System Online
+      </div>
+    </header>
+
+    <!-- Hero + Portal Cards -->
+    <main class="relative z-10 max-w-5xl w-full mx-auto px-6 py-8 fade-in">
+      <div class="text-center max-w-2xl mx-auto mb-10">
+        <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-amber-300 text-[11px] font-semibold tracking-wide mb-4">
+          <i class="fa-solid fa-sparkles"></i> Smart Food Recommendation
+        </span>
+        <h1 class="text-3xl sm:text-5xl font-extrabold text-white tracking-tight leading-tight drop-shadow">
+          Fresh, Smart &amp; Effortless <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-teal-300">Canteen Dining</span>
+        </h1>
+        <p class="text-sm sm:text-base text-slate-200 mt-3 leading-relaxed">
+          Pre-order daily meals, get instant allergy &amp; wellness alerts, and breeze through pickup with contactless QR tickets.
+        </p>
+        <div class="flex flex-wrap items-center justify-center gap-2 mt-5 text-xs font-medium text-white">
+          <span class="px-3 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/20"><i class="fa-solid fa-shield-heart text-emerald-400 mr-1.5"></i>Privacy-First Dietary</span>
+          <span class="px-3 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/20"><i class="fa-solid fa-qrcode text-indigo-300 mr-1.5"></i>1-Tap QR Pickup</span>
+          <span class="px-3 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/20"><i class="fa-solid fa-leaf text-teal-300 mr-1.5"></i>Zero Food Waste</span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- Admin & Kitchen Portal Card -->
+        <button type="button" onclick="openAuthPortal('admin')"
+          class="group text-left bg-gradient-to-br from-slate-900 via-slate-900 to-indigo-950 hover:to-indigo-900 text-white rounded-3xl p-8 shadow-xl shadow-slate-300/60 transition duration-200 transform hover:-translate-y-1 border border-slate-800">
+          <div class="flex items-center justify-between mb-5">
+            <div class="w-12 h-12 rounded-2xl bg-indigo-500/20 text-indigo-400 flex items-center justify-center group-hover:scale-110 transition">
+              <i class="fa-solid fa-shield-halved text-xl"></i>
+            </div>
+            <span class="text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-white/10 text-indigo-300">Staff Only</span>
+          </div>
+          <h2 class="text-xl font-bold mb-1.5">Admin &amp; Kitchen Portal</h2>
+          <p class="text-xs text-slate-400 mb-5 leading-relaxed">Manage daily menus, cooking quantities, Excel/CSV exports, and live QR check-in.</p>
+          <span class="inline-flex items-center gap-2 text-xs font-semibold text-indigo-400 group-hover:text-indigo-300">
+            Proceed to Staff Login <i class="fa-solid fa-arrow-right group-hover:translate-x-1 transition"></i>
+          </span>
+        </button>
+
+        <!-- Employee & Customer Portal Card -->
+        <button type="button" onclick="openAuthPortal('user')"
+          class="group text-left bg-white hover:bg-emerald-50/30 border border-slate-200 hover:border-emerald-300 rounded-3xl p-8 shadow-xl shadow-emerald-100/50 transition duration-200 transform hover:-translate-y-1">
+          <div class="flex items-center justify-between mb-5">
+            <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center group-hover:scale-110 transition">
+              <i class="fa-solid fa-bowl-food text-xl"></i>
+            </div>
+            <span class="text-[11px] font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">Employee &amp; Guest</span>
+          </div>
+          <h2 class="text-xl font-bold text-slate-900 mb-1.5">Employee &amp; Customer Portal</h2>
+          <p class="text-xs text-slate-500 mb-5 leading-relaxed">Browse daily menus, view Red/Yellow/Green food alerts, pre-order meals, and get QR tickets.</p>
+          <span class="inline-flex items-center gap-2 text-xs font-semibold text-emerald-600 group-hover:text-emerald-700">
+            Proceed to User Login <i class="fa-solid fa-arrow-right group-hover:translate-x-1 transition"></i>
+          </span>
+        </button>
+      </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="w-full max-w-6xl mx-auto px-6 py-4 text-center text-xs text-slate-400">
+      Smart Company Canteen &bull; Privacy-First Dietary &amp; Meal Management
+    </footer>
+  </div>
+
+  <!-- 2. ADMIN & KITCHEN LOGIN PAGE -->
+  <div id="admin-login-screen" class="hidden min-h-screen flex items-center justify-center p-4 bg-slate-900">
+    <div class="w-full max-w-md bg-slate-800 border border-slate-700 rounded-3xl shadow-2xl p-8 fade-in text-white">
+      <button type="button" onclick="backToLanding()" class="text-xs text-slate-400 hover:text-white flex items-center gap-1.5 mb-6 transition">
+        <i class="fa-solid fa-arrow-left"></i> Back to Home
+      </button>
+
+      <div class="flex items-center gap-3 mb-6">
+        <div class="w-11 h-11 rounded-xl bg-indigo-600 flex items-center justify-center shadow-lg shadow-indigo-900/40">
+          <i class="fa-solid fa-user-shield text-lg"></i>
+        </div>
+        <div>
+          <h2 class="text-xl font-bold">Staff Sign In</h2>
+          <p class="text-xs text-slate-400">Admin &amp; Kitchen Access Only</p>
+        </div>
+      </div>
+
+      <form id="admin-login-form" class="space-y-4" novalidate>
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">Staff Role</label>
+          <select id="admin-login-role" class="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-600 text-sm text-white focus:outline-none focus:border-indigo-500">
+            <option value="admin">Administrator</option>
+            <option value="kitchen">Kitchen Staff</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">Username</label>
+          <input type="text" id="admin-username" autocomplete="off" placeholder="Enter staff username"
+            class="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-600 text-sm text-white focus:outline-none focus:border-indigo-500" />
+          <p id="err-admin-user" class="hidden text-xs text-rose-400 mt-1"></p>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">Password</label>
+          <div class="relative">
+            <input type="password" id="admin-password" autocomplete="new-password" placeholder="••••••••"
+              class="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-600 text-sm text-white focus:outline-none focus:border-indigo-500 pr-10" />
+            <button type="button" onclick="togglePassword('admin-password', this)" class="absolute right-3 top-2.5 text-slate-400 hover:text-white">
+              <i class="fa-regular fa-eye"></i>
+            </button>
+          </div>
+          <p id="err-admin-pass" class="hidden text-xs text-rose-400 mt-1"></p>
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-sm shadow-lg shadow-indigo-900/50 transition">
+          Sign In to Staff Console
+        </button>
+      </form>
+
+      <p class="text-[11px] text-slate-500 mt-6 text-center">
+        Demo: Admin (<code class="text-slate-300">admin</code> / <code class="text-slate-300">Admin@123</code>) &bull; Kitchen (<code class="text-slate-300">kitchen</code> / <code class="text-slate-300">Kitchen@123</code>)
+      </p>
+    </div>
+  </div>
+
+  <!-- 3. EMPLOYEE & CUSTOMER LOGIN / SIGN UP -->
+  <div id="user-login-screen" class="hidden min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-emerald-50 via-white to-slate-100">
+    <div class="w-full max-w-md bg-white border border-slate-200 rounded-3xl shadow-xl shadow-slate-200/60 p-8 fade-in">
+      <button type="button" onclick="backToLanding()" class="text-xs text-slate-500 hover:text-emerald-600 flex items-center gap-1.5 mb-5 transition">
+        <i class="fa-solid fa-arrow-left"></i> Back to Home
+      </button>
+
+      <div class="grid grid-cols-2 bg-slate-100 p-1 rounded-xl mb-6">
+        <button type="button" id="tab-btn-user-login" onclick="switchUserAuthTab('login')" class="py-2 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-sm transition">Sign In</button>
+        <button type="button" id="tab-btn-user-signup" onclick="switchUserAuthTab('signup')" class="py-2 rounded-lg text-xs font-semibold text-slate-500 hover:text-slate-800 transition">Customer Sign Up</button>
+      </div>
+
+      <form id="user-login-form" class="space-y-4" novalidate>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Account Type</label>
+          <select id="user-login-role" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-emerald-500">
+            <option value="employee">Employee (ID)</option>
+            <option value="customer">External Customer (Email)</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5" id="user-id-label">Employee ID</label>
+          <input type="text" id="user-identifier" autocomplete="off" placeholder="e.g. EMP001"
+            class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-emerald-500" />
+          <p id="err-user-id" class="hidden text-xs text-rose-600 mt-1"></p>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">Password</label>
+          <div class="relative">
+            <input type="password" id="user-password" autocomplete="new-password" placeholder="••••••••"
+              class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-emerald-500 pr-10" />
+            <button type="button" onclick="togglePassword('user-password', this)" class="absolute right-3 top-2.5 text-slate-400 hover:text-slate-700">
+              <i class="fa-regular fa-eye"></i>
+            </button>
+          </div>
+          <p id="err-user-pass" class="hidden text-xs text-rose-600 mt-1"></p>
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-md shadow-emerald-200 transition">
+          Sign In
+        </button>
+        <p class="text-[11px] text-slate-400 text-center pt-2">
+          Demo: Emp (<code class="text-slate-600">EMP001</code> / <code class="text-slate-600">Emp@1234</code>) &bull; Cust (<code class="text-slate-600">cust@example.com</code> / <code class="text-slate-600">Cust@1234</code>)
+        </p>
+      </form>
+
+      <form id="user-signup-form" class="hidden space-y-3.5" novalidate>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Full Name</label>
+          <input type="text" id="su-name" autocomplete="off" placeholder="e.g. Aung Min" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-emerald-500" />
+          <p id="err-su-name" class="hidden text-xs text-rose-600 mt-1"></p>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Email Address</label>
+          <input type="email" id="su-email" autocomplete="off" placeholder="name@example.com" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-emerald-500" />
+          <p id="err-su-email" class="hidden text-xs text-rose-600 mt-1"></p>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Phone Number</label>
+          <input type="tel" id="su-phone" autocomplete="off" placeholder="09xxxxxxxxx or +959xxxxxxxxx" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-emerald-500" />
+          <p id="err-su-phone" class="hidden text-xs text-rose-600 mt-1"></p>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Password</label>
+          <div class="relative">
+            <input type="password" id="su-pass" autocomplete="new-password" placeholder="Create strong password" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-emerald-500 pr-10" />
+            <button type="button" onclick="togglePassword('su-pass', this)" class="absolute right-3 top-2 text-slate-400 hover:text-slate-700">
+              <i class="fa-regular fa-eye"></i>
+            </button>
+          </div>
+          <div class="mt-2">
+            <div class="h-1.5 w-full bg-slate-100 rounded-full overflow-hidden">
+              <div id="su-pw-bar" class="pw-bar h-full w-0 bg-slate-200"></div>
+            </div>
+            <div class="flex justify-between items-center mt-1">
+              <span id="su-pw-text" class="text-[11px] font-medium text-slate-400">Password strength</span>
+            </div>
+            <ul class="grid grid-cols-2 gap-x-2 gap-y-0.5 mt-1.5 text-[11px] text-slate-400">
+              <li id="chk-len"><i class="fa-solid fa-circle-dot mr-1"></i>8+ chars</li>
+              <li id="chk-up"><i class="fa-solid fa-circle-dot mr-1"></i>Uppercase</li>
+              <li id="chk-num"><i class="fa-solid fa-circle-dot mr-1"></i>Number</li>
+              <li id="chk-sym"><i class="fa-solid fa-circle-dot mr-1"></i>Symbol (!@@#$)</li>
+            </ul>
+          </div>
+          <p id="err-su-pass" class="hidden text-xs text-rose-600 mt-1"></p>
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-md shadow-emerald-200 transition">
+          Create Customer Account
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 4. ADMIN & KITCHEN DASHBOARD -->
+  <div id="admin-app" class="hidden min-h-screen flex flex-col md:flex-row bg-slate-100">
+    <!-- Mobile Top Bar (Admin/Kitchen) -->
+    <div class="md:hidden bg-slate-900 text-white px-4 h-14 flex items-center justify-between sticky top-0 z-30">
+      <div class="flex items-center gap-2">
+        <div class="w-7 h-7 rounded-lg bg-indigo-600 flex items-center justify-center"><i class="fa-solid fa-shield-halved text-xs"></i></div>
+        <span class="font-bold text-sm">Staff Console</span>
+      </div>
+      <button type="button" onclick="logout()" class="text-xs px-3 py-1.5 rounded-lg bg-slate-800 text-rose-400 font-semibold">Sign Out</button>
+    </div>
+
+    <aside class="hidden md:flex w-64 bg-slate-900 text-slate-300 flex-col fixed h-full z-30">
+      <div class="h-16 flex items-center gap-3 px-6 border-b border-slate-800">
+        <div class="w-8 h-8 rounded-lg bg-indigo-600 text-white flex items-center justify-center">
+          <i class="fa-solid fa-shield-halved text-sm"></i>
+        </div>
+        <span class="font-bold text-white text-base">Staff Console</span>
+      </div>
+
+      <nav class="flex-1 px-3 py-4 space-y-1 overflow-y-auto" id="admin-nav">
+        <button type="button" data-tab="admin-dashboard" class="admin-nav-link active w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm hover:bg-slate-800 transition">
+          <i class="fa-solid fa-chart-line w-5 text-center"></i> Analytics Dashboard
+        </button>
+        <button type="button" data-tab="admin-cooking" class="admin-nav-link w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm hover:bg-slate-800 transition">
+          <i class="fa-solid fa-fire-burner w-5 text-center"></i> Cooking Summary
+        </button>
+        <button type="button" data-tab="admin-qr" class="kitchen-only admin-nav-link w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm hover:bg-slate-800 transition">
+          <i class="fa-solid fa-qrcode w-5 text-center"></i> QR Check-in
+        </button>
+        <button type="button" data-tab="admin-menus" class="admin-only admin-nav-link w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm hover:bg-slate-800 transition">
+          <i class="fa-solid fa-calendar-days w-5 text-center"></i> Daily Menus
+        </button>
+        <button type="button" data-tab="admin-foods" class="admin-only admin-nav-link w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm hover:bg-slate-800 transition">
+          <i class="fa-solid fa-bowl-food w-5 text-center"></i> Food Master
+        </button>
+        <button type="button" data-tab="admin-accounts" class="admin-only admin-nav-link w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm hover:bg-slate-800 transition">
+          <i class="fa-solid fa-users-gear w-5 text-center"></i> Accounts
+        </button>
+      </nav>
+
+      <div class="p-4 border-t border-slate-800 space-y-2">
+        <div class="flex items-center gap-3 px-2 mb-2">
+          <div class="w-9 h-9 rounded-full bg-indigo-500/20 text-indigo-400 flex items-center justify-center font-bold text-sm" id="admin-avatar">A</div>
+          <div class="min-w-0">
+            <p class="text-sm font-semibold text-white truncate" id="admin-user-name">Admin</p>
+            <p class="text-xs text-slate-400 capitalize" id="admin-user-role">admin</p>
+          </div>
+        </div>
+        <button type="button" onclick="logout()" class="w-full py-2 rounded-xl bg-slate-800 hover:bg-rose-600 text-xs font-semibold text-slate-200 hover:text-white transition flex items-center justify-center gap-2">
+          <i class="fa-solid fa-right-from-bracket"></i> Sign Out
+        </button>
+      </div>
+    </aside>
+
+    <main class="flex-1 md:ml-64 p-4 sm:p-6 md:p-8 pb-24 md:pb-8">
+      <section id="tab-admin-dashboard" class="admin-tab fade-in">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+          <h2 class="text-2xl font-bold text-slate-900">Analytics Dashboard</h2>
+          <div class="flex items-center gap-2">
+            <select id="admin-report-range" onchange="renderAdminDashboard()" class="px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700">
+              <option value="1">Today</option>
+              <option value="7">Last 7 Days (1 Week)</option>
+              <option value="30" selected>Last 30 Days (1 Month)</option>
+            </select>
+            <span class="text-xs font-medium text-slate-500 bg-white px-3 py-1.5 rounded-lg border border-slate-200" id="today-date-badge"></span>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm"><p class="text-xs text-slate-500">Today's Orders</p><p class="text-2xl font-bold text-slate-900 mt-1" id="kpi-today-orders">0</p></div>
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm"><p class="text-xs text-slate-500">Monthly Orders</p><p class="text-2xl font-bold text-slate-900 mt-1" id="kpi-monthly-orders">0</p></div>
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm"><p class="text-xs text-slate-500">External Revenue</p><p class="text-2xl font-bold text-emerald-600 mt-1" id="kpi-ext-rev">0 MMK</p></div>
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm"><p class="text-xs text-slate-500">Average Rating</p><p class="text-2xl font-bold text-amber-500 mt-1" id="kpi-avg-rating">0.0 ★</p></div>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm"><h3 class="text-sm font-bold text-slate-800 mb-4">Daily Order Trend</h3><div class="h-60"><canvas id="trendChart"></canvas></div></div>
+          <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm"><h3 class="text-sm font-bold text-slate-800 mb-4">Top Rated Foods</h3><div class="h-60"><canvas id="ratingChart"></canvas></div></div>
+        </div>
+      </section>
+
+      <section id="tab-admin-cooking" class="admin-tab hidden fade-in">
+        <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+          <div>
+            <h2 class="text-2xl font-bold text-slate-900">Cooking Summary</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Daily kitchen preparation breakdown by meal &amp; customer type</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <input type="date" id="cook-date-filter" class="px-3 py-2 rounded-xl border border-slate-200 text-sm bg-white" />
+            <button type="button" onclick="exportCooking('xlsx')" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold flex items-center gap-1.5 shadow-sm"><i class="fa-solid fa-file-excel"></i> Excel</button>
+            <button type="button" onclick="exportCooking('csv')" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold flex items-center gap-1.5 shadow-sm"><i class="fa-solid fa-file-csv"></i> CSV</button>
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-3 sm:gap-4 mb-5">
+          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm"><p class="text-[11px] text-slate-500">Total Portions</p><p class="text-xl sm:text-2xl font-extrabold text-indigo-600 mt-0.5" id="cook-kpi-total">0</p></div>
+          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm"><p class="text-[11px] text-slate-500">Employee</p><p class="text-xl sm:text-2xl font-extrabold text-emerald-600 mt-0.5" id="cook-kpi-emp">0</p></div>
+          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm"><p class="text-[11px] text-slate-500">External</p><p class="text-xl sm:text-2xl font-extrabold text-sky-600 mt-0.5" id="cook-kpi-ext">0</p></div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 overflow-x-auto shadow-sm">
+          <table class="w-full text-left text-sm min-w-[540px]">
+            <thead class="bg-slate-50 text-xs text-slate-500 uppercase">
+              <tr><th class="px-6 py-3">Meal</th><th class="px-6 py-3">Dish</th><th class="px-6 py-3">Type</th><th class="px-6 py-3">Emp</th><th class="px-6 py-3">Ext</th><th class="px-6 py-3">Total</th></tr>
+            </thead>
+            <tbody id="cooking-table-body" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="tab-admin-qr" class="admin-tab hidden fade-in">
+        <h2 class="text-2xl font-bold text-slate-900 mb-6">QR Verification &amp; Check-in</h2>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-bold text-slate-700">Webcam QR Scanner</span>
+              <button type="button" id="btn-toggle-cam" onclick="toggleQrCamera()" class="px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition">
+                <i class="fa-solid fa-camera mr-1"></i> Start Camera
+              </button>
+            </div>
+            <div class="bg-slate-900 rounded-xl h-52 flex flex-col items-center justify-center text-slate-300 mb-4 overflow-hidden relative">
+              <video id="qr-video" autoplay playsinline class="hidden w-full h-full object-cover"></video>
+              <canvas id="qr-scan-canvas" class="hidden"></canvas>
+              <div id="qr-cam-placeholder" class="text-center">
+                <i class="fa-solid fa-camera text-3xl mb-2"></i>
+                <p class="text-xs">Click "Start Camera" &amp; hold phone QR in front of webcam</p>
+              </div>
+            </div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Manual Order ID or Token</label>
+            <div class="flex gap-2">
+              <input type="text" id="qr-manual-input" placeholder="e.g. ORD-1002" class="flex-1 px-4 py-2.5 rounded-xl border border-slate-200 text-sm uppercase font-mono focus:outline-none focus:border-indigo-500" />
+              <button type="button" onclick="verifyQR()" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold">Verify</button>
+            </div>
+          </div>
+          <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm" id="qr-result-box">
+            <div class="h-full flex flex-col items-center justify-center text-slate-400 py-10">
+              <i class="fa-solid fa-qrcode text-4xl mb-2 text-slate-300"></i>
+              <p class="text-sm">Enter an order code to verify.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Checked-In / Picked Up Reconciliation List -->
+        <div class="mt-6 bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
+          <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+            <h3 class="text-sm font-bold text-slate-800">Checked-In / Picked Up List (လူစာရင်းတိုက်ဆိုင်စစ်ဆေးရန်)</h3>
+            <span id="qr-checkin-count" class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700">0 Picked Up</span>
+          </div>
+          <table class="w-full text-left text-sm">
+            <thead class="bg-slate-50 text-xs text-slate-500 uppercase">
+              <tr><th class="px-6 py-3">Order ID</th><th class="px-6 py-3">Role</th><th class="px-6 py-3">Dish</th><th class="px-6 py-3">Payment</th><th class="px-6 py-3">Time</th></tr>
+            </thead>
+            <tbody id="qr-checkin-tbody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="tab-admin-menus" class="admin-tab hidden fade-in">
+        <h2 class="text-2xl font-bold text-slate-900 mb-6">Daily &amp; Upcoming Menus</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="admin-menu-list"></div>
+      </section>
+
+      <section id="tab-admin-foods" class="admin-tab hidden fade-in">
+        <h2 class="text-2xl font-bold text-slate-900 mb-6">Food Master</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4" id="admin-food-list"></div>
+      </section>
+
+      <section id="tab-admin-accounts" class="admin-tab hidden fade-in">
+        <h2 class="text-2xl font-bold text-slate-900 mb-6">Accounts</h2>
+        <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
+          <table class="w-full text-left text-sm">
+            <thead class="bg-slate-50 text-xs text-slate-500 uppercase">
+              <tr><th class="px-6 py-3">Name</th><th class="px-6 py-3">ID / Email</th><th class="px-6 py-3">Phone</th><th class="px-6 py-3">Role</th><th class="px-6 py-3">Status</th></tr>
+            </thead>
+            <tbody id="admin-accounts-body" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- 5. EMPLOYEE & CUSTOMER DASHBOARD -->
+  <div id="user-app" class="hidden min-h-screen flex flex-col md:flex-row bg-slate-50">
+    <!-- Mobile Top Bar (User) -->
+    <div class="md:hidden bg-white border-b border-slate-200 px-4 h-14 flex items-center justify-between sticky top-0 z-30">
+      <div class="flex items-center gap-2">
+        <div class="w-7 h-7 rounded-lg bg-emerald-600 text-white flex items-center justify-center"><i class="fa-solid fa-utensils text-xs"></i></div>
+        <span class="font-bold text-slate-900 text-sm">Smart Canteen</span>
+      </div>
+      <button type="button" onclick="logout()" class="text-xs px-3 py-1.5 rounded-lg bg-rose-50 text-rose-600 font-semibold">Sign Out</button>
+    </div>
+
+    <aside class="hidden md:flex w-64 bg-white border-r border-slate-200 flex-col fixed h-full z-30">
+      <div class="h-16 flex items-center gap-2.5 px-6 border-b border-slate-100">
+        <div class="w-8 h-8 rounded-lg bg-emerald-600 text-white flex items-center justify-center">
+          <i class="fa-solid fa-utensils text-sm"></i>
+        </div>
+        <span class="font-bold text-slate-900">Smart Canteen</span>
+      </div>
+
+      <nav class="flex-1 px-3 py-4 space-y-1">
+        <button type="button" data-utab="user-dashboard" class="user-nav-link active w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm text-slate-600 hover:bg-slate-50 transition">
+          <i class="fa-solid fa-house w-5 text-center"></i> Dashboard
+        </button>
+        <button type="button" data-utab="user-menu" class="user-nav-link w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm text-slate-600 hover:bg-slate-50 transition">
+          <i class="fa-solid fa-utensils w-5 text-center"></i> Order Menu
+        </button>
+        <button type="button" data-utab="user-orders" class="user-nav-link w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm text-slate-600 hover:bg-slate-50 transition">
+          <i class="fa-solid fa-ticket w-5 text-center"></i> My Orders &amp; QR
+        </button>
+        <button type="button" data-utab="user-dietary" class="user-nav-link w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm text-slate-600 hover:bg-slate-50 transition">
+          <i class="fa-solid fa-heart-pulse w-5 text-center"></i> Dietary Profile
+        </button>
+        <button type="button" data-utab="user-profile" class="user-nav-link w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm text-slate-600 hover:bg-slate-50 transition">
+          <i class="fa-solid fa-user w-5 text-center"></i> My Profile
+        </button>
+      </nav>
+
+      <div class="p-4 border-t border-slate-100 space-y-2">
+        <div class="flex items-center gap-3 px-2 mb-2">
+          <img id="u-avatar-img" src="" class="hidden w-9 h-9 rounded-full object-cover" />
+          <div class="w-9 h-9 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-sm" id="u-avatar">U</div>
+          <div class="min-w-0">
+            <p class="text-sm font-semibold text-slate-800 truncate" id="u-sidebar-name">User</p>
+            <p class="text-xs text-emerald-600 font-medium capitalize" id="u-sidebar-role">Customer</p>
+          </div>
+        </div>
+        <button type="button" onclick="goHomeFromUser()" class="w-full py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-600 transition flex items-center justify-center gap-2">
+          <i class="fa-solid fa-globe"></i> Back to Main Page
+        </button>
+        <button type="button" onclick="logout()" class="w-full py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-xs font-semibold text-rose-600 transition flex items-center justify-center gap-2">
+          <i class="fa-solid fa-right-from-bracket"></i> Sign Out
+        </button>
+      </div>
+    </aside>
+
+    <main class="flex-1 md:ml-64 p-4 sm:p-6 md:p-8 pb-24 md:pb-8">
+      <section id="utab-user-dashboard" class="user-tab fade-in">
+        <div class="rounded-3xl bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700 p-6 sm:p-7 text-white shadow-lg shadow-emerald-200/60 mb-6 flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <span class="inline-block text-[11px] font-semibold uppercase tracking-wider bg-white/15 px-3 py-1 rounded-full mb-2">Smart Canteen Member</span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Welcome back, <span id="u-welcome-name">User</span>!</h2>
+            <p class="text-xs sm:text-sm text-emerald-50 mt-1" id="u-dashboard-sub"></p>
+          </div>
+          <button type="button" onclick="switchUserTab('user-menu')" class="px-5 py-2.5 rounded-xl bg-white text-emerald-700 hover:bg-emerald-50 text-sm font-bold shadow-md transition">
+            <i class="fa-solid fa-utensils mr-1.5"></i> Order Meal
+          </button>
+        </div>
+
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+          <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md transition flex items-center gap-3.5">
+            <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-lg"><i class="fa-solid fa-circle-check"></i></div>
+            <div><p class="text-xs text-slate-500">Confirmed</p><p class="text-2xl font-extrabold text-slate-900" id="u-kpi-confirmed">0</p></div>
+          </div>
+          <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md transition flex items-center gap-3.5">
+            <div class="w-11 h-11 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-lg"><i class="fa-solid fa-bag-shopping"></i></div>
+            <div><p class="text-xs text-slate-500">Picked Up</p><p class="text-2xl font-extrabold text-slate-900" id="u-kpi-picked">0</p></div>
+          </div>
+          <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md transition flex items-center gap-3.5">
+            <div class="w-11 h-11 rounded-xl bg-rose-50 text-rose-500 flex items-center justify-center text-lg"><i class="fa-solid fa-ban"></i></div>
+            <div><p class="text-xs text-slate-500">Skipped / Cancelled</p><p class="text-2xl font-extrabold text-rose-600" id="u-kpi-cancelled">0</p></div>
+          </div>
+          <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md transition flex items-center gap-3.5">
+            <div class="w-11 h-11 rounded-xl bg-amber-50 text-amber-500 flex items-center justify-center text-lg"><i class="fa-solid fa-heart-pulse"></i></div>
+            <div><p class="text-xs text-slate-500">Dietary Tags</p><p class="text-2xl font-extrabold text-amber-600" id="u-kpi-tags">0</p></div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-6">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-sm font-bold text-slate-800">Recent Activity</h3>
+            <button type="button" onclick="switchUserTab('user-orders')" class="text-xs font-semibold text-emerald-600 hover:underline">View All &rarr;</button>
+          </div>
+          <div id="u-recent-orders" class="space-y-3"></div>
+        </div>
+      </section>
+
+      <section id="utab-user-menu" class="user-tab hidden fade-in">
+        <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+          <h2 class="text-2xl font-bold text-slate-900">Daily &amp; Upcoming Menu</h2>
+          <div class="flex gap-2">
+            <select id="user-date-filter" class="px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-sm"></select>
+            <select id="user-meal-filter" class="px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-sm">
+              <option value="All">All Meals</option>
+              <option value="Breakfast">Breakfast</option>
+              <option value="Lunch">Lunch</option>
+            </select>
+          </div>
+        </div>
+        <div id="user-menu-container" class="space-y-5"></div>
+      </section>
+
+      <section id="utab-user-orders" class="user-tab hidden fade-in">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+          <h2 class="text-2xl font-bold text-slate-900">My Orders &amp; QR Tickets</h2>
+          <div class="flex bg-white p-1 rounded-xl border border-slate-200 shadow-sm">
+            <button type="button" id="btn-ord-active" onclick="switchOrderView('active')" class="px-4 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 text-white transition">Active QR Tickets</button>
+            <button type="button" id="btn-ord-history" onclick="switchOrderView('history')" class="px-4 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-50 transition">Order History</button>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="user-orders-list"></div>
+        <div class="hidden grid grid-cols-1 md:grid-cols-2 gap-4" id="user-history-list"></div>
+      </section>
+
+      <section id="utab-user-dietary" class="user-tab hidden fade-in">
+        <div class="max-w-2xl bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+          <h2 class="text-xl font-bold text-slate-900 mb-1">Dietary, Wellness &amp; Allergy Profile</h2>
+          <p class="text-xs text-slate-500 mb-5">Private to your account. Hidden from Admin &amp; Kitchen staff.</p>
+          <form id="dietary-form" class="space-y-4">
+            <div>
+              <h3 class="text-xs font-bold uppercase text-rose-600 mb-2">Allergies (Red Alert)</h3>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                <label class="flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 text-sm cursor-pointer"><input type="checkbox" name="allergy" value="Shrimp" class="accent-rose-600"> Shrimp</label>
+                <label class="flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 text-sm cursor-pointer"><input type="checkbox" name="allergy" value="Peanut" class="accent-rose-600"> Peanut</label>
+                <label class="flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 text-sm cursor-pointer"><input type="checkbox" name="allergy" value="Egg" class="accent-rose-600"> Egg</label>
+                <label class="flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 text-sm cursor-pointer"><input type="checkbox" name="allergy" value="Milk" class="accent-rose-600"> Milk</label>
+              </div>
+            </div>
+            <div>
+              <h3 class="text-xs font-bold uppercase text-amber-600 mb-2">Restrictions (Yellow Caution)</h3>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                <label class="flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 text-sm cursor-pointer"><input type="checkbox" name="diet" value="No Beef" class="accent-amber-600"> No Beef</label>
+                <label class="flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 text-sm cursor-pointer"><input type="checkbox" name="diet" value="No Pork" class="accent-amber-600"> No Pork</label>
+                <label class="flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 text-sm cursor-pointer"><input type="checkbox" name="diet" value="Vegetarian" class="accent-amber-600"> Vegetarian</label>
+                <label class="flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 text-sm cursor-pointer"><input type="checkbox" name="diet" value="Halal" class="accent-amber-600"> Halal</label>
+              </div>
+            </div>
+            <div>
+              <h3 class="text-xs font-bold uppercase text-emerald-600 mb-2">Wellness Goals</h3>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                <label class="flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 text-sm cursor-pointer"><input type="checkbox" name="goal" value="Low Sugar" class="accent-emerald-600"> Low Sugar</label>
+                <label class="flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 text-sm cursor-pointer"><input type="checkbox" name="goal" value="Low Salt" class="accent-emerald-600"> Low Salt</label>
+                <label class="flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 text-sm cursor-pointer"><input type="checkbox" name="goal" value="Low Oil" class="accent-emerald-600"> Low Oil</label>
+                <label class="flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 text-sm cursor-pointer"><input type="checkbox" name="goal" value="Low Spice" class="accent-emerald-600"> Low Spice</label>
+              </div>
+            </div>
+            <button type="submit" class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold">Save Preferences</button>
+          </form>
+        </div>
+      </section>
+
+      <section id="utab-user-profile" class="user-tab hidden fade-in">
+        <div class="max-w-2xl bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-sm">
+          <div class="h-24 bg-gradient-to-r from-emerald-600 to-teal-600"></div>
+          <div class="px-6 sm:px-8 pb-8">
+            <div class="flex flex-wrap items-end justify-between gap-4 -mt-12 mb-6">
+              <div class="flex items-end gap-4">
+                <div class="relative">
+                  <img id="prof-avatar-img" src="" class="hidden w-24 h-24 rounded-2xl object-cover border-4 border-white shadow-md bg-white" />
+                  <div id="prof-avatar-fallback" class="w-24 h-24 rounded-2xl bg-emerald-100 text-emerald-700 border-4 border-white shadow-md flex items-center justify-center text-3xl font-extrabold">U</div>
+                  <label for="prof-photo-input" class="absolute -bottom-2 -right-2 w-8 h-8 rounded-full bg-slate-900 hover:bg-slate-800 text-white flex items-center justify-center cursor-pointer shadow-md transition" title="Change Photo">
+                    <i class="fa-solid fa-camera text-xs"></i>
+                  </label>
+                  <input type="file" id="prof-photo-input" accept="image/*" class="hidden" />
+                </div>
+                <div class="pb-1">
+                  <h2 class="text-xl font-bold text-slate-900" id="prof-header-name">User</h2>
+                  <span id="prof-role-badge" class="inline-block text-xs font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700">Customer</span>
+                </div>
+              </div>
+            </div>
+
+            <form id="profile-update-form" class="space-y-4">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div id="prof-emp-id-wrap">
+                  <label class="block text-xs font-semibold text-slate-500 mb-1"><i class="fa-solid fa-lock mr-1 text-[10px]"></i>Employee ID</label>
+                  <input id="prof-emp-id" readonly class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-100 text-slate-500 text-sm font-mono cursor-not-allowed" />
+                </div>
+                <div id="prof-dept-wrap">
+                  <label class="block text-xs font-semibold text-slate-500 mb-1"><i class="fa-solid fa-lock mr-1 text-[10px]"></i>Department</label>
+                  <input id="prof-dept" readonly class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-100 text-slate-500 text-sm cursor-not-allowed" />
+                </div>
+                <div id="prof-email-wrap" class="sm:col-span-2">
+                  <label class="block text-xs font-semibold text-slate-500 mb-1"><i class="fa-solid fa-lock mr-1 text-[10px]"></i>Email Address</label>
+                  <input id="prof-email" readonly class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-100 text-slate-500 text-sm cursor-not-allowed" />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-slate-100">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Full Name</label>
+                  <input id="prof-name" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Phone Number</label>
+                  <input id="prof-phone" required placeholder="09xxxxxxxxx or +959xxxxxxxxx" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100" />
+                </div>
+              </div>
+
+              <div class="pt-2 flex justify-end">
+                <button type="submit" class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm transition">
+                  <i class="fa-solid fa-floppy-disk mr-1.5"></i> Save Changes
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </section>
+    </main>
+    <!-- Mobile Bottom Nav (User) -->
+    <nav class="md:hidden fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 flex justify-around py-2 z-40">
+      <button type="button" onclick="switchUserTab('user-dashboard')" class="flex flex-col items-center text-[11px] font-semibold text-slate-600 hover:text-emerald-600"><i class="fa-solid fa-house text-base mb-0.5"></i>Home</button>
+      <button type="button" onclick="switchUserTab('user-menu')" class="flex flex-col items-center text-[11px] font-semibold text-slate-600 hover:text-emerald-600"><i class="fa-solid fa-utensils text-base mb-0.5"></i>Menu</button>
+      <button type="button" onclick="switchUserTab('user-orders')" class="flex flex-col items-center text-[11px] font-semibold text-slate-600 hover:text-emerald-600"><i class="fa-solid fa-ticket text-base mb-0.5"></i>Orders</button>
+      <button type="button" onclick="switchUserTab('user-dietary')" class="flex flex-col items-center text-[11px] font-semibold text-slate-600 hover:text-emerald-600"><i class="fa-solid fa-heart-pulse text-base mb-0.5"></i>Dietary</button>
+      <button type="button" onclick="switchUserTab('user-profile')" class="flex flex-col items-center text-[11px] font-semibold text-slate-600 hover:text-emerald-600"><i class="fa-solid fa-user text-base mb-0.5"></i>Profile</button>
+    </nav>
+  </div>
+  <div id="qr-modal" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl p-6 max-w-xs w-full text-center shadow-xl fade-in">
+      <h3 class="font-bold text-lg text-slate-900 mb-1" id="modal-qr-code">ORD-1001</h3>
+      <p class="text-xs text-slate-500 mb-4">Show this QR code at the counter</p>
+      <div id="qrcode-canvas" class="qr-box flex justify-center mb-4"></div>
+      <p class="text-[11px] text-slate-400 mb-4">No personal information is stored in this QR.</p>
+      <button type="button" onclick="$('#qr-modal').addClass('hidden')" class="w-full py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-sm font-semibold">Close</button>
+    </div>
+  </div>
+
+  <script>
+    const TODAY = new Date().toISOString().split('T')[0];
+    const TOMORROW = new Date(Date.now() + 86400000).toISOString().split('T')[0];
+
+    const DEFAULT_DB = {
+      users: [
+        { id: 'admin', pass: 'Admin@123', name: 'System Admin', phone: '09123456789', role: 'admin', dept: 'Management', active: true },
+        { id: 'kitchen', pass: 'Kitchen@123', name: 'Chef Kyaw', phone: '09987654321', role: 'kitchen', dept: 'Kitchen', active: true },
+        { id: 'EMP001', pass: 'Emp@1234', name: 'Su Myat', phone: '09451122334', role: 'employee', dept: 'IT Dept', active: true, dietary: { allergies: ['Shrimp'], diets: ['No Pork'], goals: ['Low Oil'] } },
+        { id: 'cust@example.com', pass: 'Cust@1234', name: 'Aung Ko', phone: '09778899001', role: 'customer', dept: 'External', active: true, dietary: { allergies: ['Peanut'], diets: [], goals: ['Low Sugar'] } }
+      ],
+      foods: [
+        { id: 'F1', name: 'မုန့်ဟင်းခါး (Mohinga)', cat: 'Breakfast', price: 2500, ingredients: 'ဆန်ခေါက်ဆွဲ၊ ငါးခူဟင်းရည်၊ စပါးလင်၊ ငှက်ပျောအူ', meat: 'Seafood', spice: 'Low', oil: 'Medium', salt: 'Medium', sugar: 'Low', allergens: ['Egg'], active: true },
+        { id: 'F2', name: 'ရှမ်းခေါက်ဆွဲ (Shan Noodles)', cat: 'Breakfast', price: 3000, ingredients: 'ခေါက်ဆွဲ၊ ကြက်သား၊ ခရမ်းချဉ်သီး၊ မြေပဲ', meat: 'Chicken', spice: 'Medium', oil: 'High', salt: 'Medium', sugar: 'Low', allergens: ['Peanut'], active: true },
+        { id: 'F3', name: 'ကွေကာနှင့် သစ်သီး (Oatmeal & Fruit)', cat: 'Breakfast', price: 2500, ingredients: 'ကွေကာ၊ ငှက်ပျောသီး၊ ပန်းသီး၊ နှမ်း', meat: 'Vegetarian', spice: 'Low', oil: 'Low', salt: 'Low', sugar: 'Low', allergens: [], active: true },
+        { id: 'F4', name: 'ပေါင်မုန့်ကြက်ဥကြော် (Toast & Egg)', cat: 'Breakfast', price: 2800, ingredients: 'ပေါင်မုန့်၊ ကြက်ဥ၊ ထောပတ်', meat: 'Egg', spice: 'Low', oil: 'Medium', salt: 'Low', sugar: 'Low', allergens: ['Egg', 'Milk'], active: true },
+        { id: 'F5', name: 'အမဲသားနှပ် (Beef Stew)', cat: 'Lunch', price: 4000, ingredients: 'အမဲသား၊ ကြက်သွန်၊ ဆီ၊ ဟင်းခတ်အမွှေးအကြိုင်', meat: 'Beef', spice: 'Medium', oil: 'High', salt: 'High', sugar: 'Low', allergens: [], active: true },
+        { id: 'F6', name: 'လက်ဖက်သုပ်နှင့် ကြက်သားကြော်', cat: 'Lunch', price: 3500, ingredients: 'လက်ဖက်၊ မြေပဲ၊ နှမ်း၊ ကြက်သား', meat: 'Chicken', spice: 'Medium', oil: 'Medium', salt: 'Medium', sugar: 'Low', allergens: ['Peanut'], active: true },
+        { id: 'F7', name: 'ငါးပေါင်း (ဆီနည်း)', cat: 'Lunch', price: 3500, ingredients: 'ငါး၊ ချင်း၊ ကြက်သွန်ဖြူ၊ နံနံပင်', meat: 'Seafood', spice: 'Low', oil: 'Low', salt: 'Low', sugar: 'Low', allergens: [], active: true },
+        { id: 'F8', name: 'ဟင်းသီးဟင်းရွက်စုံကြော်', cat: 'Lunch', price: 2500, ingredients: 'မုန်ညင်း၊ ဘရိုကိုလီ၊ မုန်လာဥနီ၊ မှို', meat: 'Vegetarian', spice: 'Low', oil: 'Low', salt: 'Low', sugar: 'Low', allergens: [], active: true }
+      ],
+      menus: [
+        { id: 'M1', date: TODAY, meal: 'Breakfast', cutoff: '23:59', mainIds: ['F1', 'F2'], subIds: ['F3', 'F4'] },
+        { id: 'M2', date: TODAY, meal: 'Lunch', cutoff: '23:59', mainIds: ['F5', 'F6'], subIds: ['F7', 'F8'] },
+        { id: 'M3', date: TOMORROW, meal: 'Breakfast', cutoff: '08:30', mainIds: ['F2', 'F4'], subIds: ['F3', 'F1'] },
+        { id: 'M4', date: TOMORROW, meal: 'Lunch', cutoff: '10:30', mainIds: ['F6', 'F7'], subIds: ['F8', 'F5'] }
+      ],
+      orders: [
+        { id: 'ORD-1001', token: 'TK-9X8A', userId: 'EMP001', role: 'employee', date: TODAY, meal: 'Breakfast', foodId: 'F3', isSub: true, qty: 1, price: 0, status: 'Picked Up', paymentStatus: 'Free', paymentMethod: '-', rating: 5 },
+        { id: 'ORD-1002', token: 'TK-3B7C', userId: 'cust@example.com', role: 'customer', date: TODAY, meal: 'Lunch', foodId: 'F5', isSub: false, qty: 1, price: 4000, status: 'Confirmed', paymentStatus: 'Unpaid', paymentMethod: '-', rating: null }
+      ]
+    };
+
+    let db = JSON.parse(localStorage.getItem('smart_canteen_portal_v2')) || DEFAULT_DB;
+    let currentUser = null;
+    let charts = {};
+
+    const saveDB = () => localStorage.setItem('smart_canteen_portal_v2', JSON.stringify(db));
+    const isValidEmail = (e) => /^[^\s@@]+@@[^\s@@]+\.[^\s@@]+$/.test(e);
+    const isValidPhone = (p) => /^(\+?959|09)\d{7,9}$/.test(p.replace(/[\s-]/g, ''));
+
+    function checkPasswordStrength(pw) {
+      const checks = {
+        len: pw.length >= 8,
+        up: /[A-Z]/.test(pw),
+        num: /[0-9]/.test(pw),
+        sym: /[^A-Za-z0-9]/.test(pw)
+      };
+      const score = Object.values(checks).filter(Boolean).length;
+      return { checks, score };
+    }
+
+    function toast(msg, type = 'success') {
+      const c = type === 'error' ? 'bg-rose-600' : type === 'warn' ? 'bg-amber-500' : 'bg-emerald-600';
+      const el = $(`<div class="${c} text-white px-4 py-2.5 rounded-xl shadow-lg text-sm font-medium fade-in pointer-events-auto">${msg}</div>`);
+      $('#toast-container').append(el);
+      setTimeout(() => el.fadeOut(300, () => el.remove()), 2800);
+    }
+
+    function togglePassword(id, btn) {
+      const inp = $('#' + id);
+      const isPw = inp.attr('type') === 'password';
+      inp.attr('type', isPw ? 'text' : 'password');
+      $(btn).find('i').toggleClass('fa-eye fa-eye-slash');
+    }
+
+    function showErr(id, msg) {
+      const el = $('#' + id);
+      if (msg) el.text(msg).removeClass('hidden');
+      else el.addClass('hidden').text('');
+    }
+
+    function clearAuthForms() {
+      if ($('#admin-login-form').length) $('#admin-login-form')[0].reset();
+      if ($('#user-login-form').length) $('#user-login-form')[0].reset();
+      if ($('#user-signup-form').length) $('#user-signup-form')[0].reset();
+
+      $('#admin-password, #user-password, #su-pass').attr('type', 'password');
+      $('.fa-eye-slash').removeClass('fa-eye-slash').addClass('fa-eye');
+
+      $('#admin-username, #admin-password, #user-identifier, #user-password').val('');
+      $('#su-name, #su-email, #su-phone, #su-pass').val('');
+
+      $('#err-admin-user, #err-admin-pass, #err-user-id, #err-user-pass').addClass('hidden').text('');
+      $('#err-su-name, #err-su-email, #err-su-phone, #err-su-pass').addClass('hidden').text('');
+
+      $('#su-pw-bar').css('width', '0%').removeClass('bg-rose-500 bg-amber-500 bg-sky-500 bg-emerald-500').addClass('bg-slate-200');
+      $('#su-pw-text').text('Password strength');
+      $('#chk-len, #chk-up, #chk-num, #chk-sym').removeClass('text-emerald-600 font-semibold').addClass('text-slate-400');
+
+      $('#user-id-label').text('Employee ID');
+      $('#user-identifier').attr('placeholder', 'e.g. EMP001');
+    }
+
+    function openAuthPortal(type) {
+      clearAuthForms();
+      $('#landing-screen').addClass('hidden');
+      if (type === 'admin') $('#admin-login-screen').removeClass('hidden');
+      else {
+        switchUserAuthTab('login');
+        $('#user-login-screen').removeClass('hidden');
+      }
+    }
+
+    function backToLanding() {
+      clearAuthForms();
+      $('#admin-login-screen, #user-login-screen, #admin-app, #user-app').addClass('hidden');
+      $('#landing-screen').removeClass('hidden');
+    }
+
+    function goHomeFromUser() {
+      $('#user-app').addClass('hidden');
+      $('#landing-screen').removeClass('hidden');
+    }
+
+    function logout() {
+      currentUser = null;
+      clearAuthForms();
+      backToLanding();
+      toast('Signed out successfully');
+    }
+
+    function switchUserAuthTab(tab) {
+      if (tab === 'login') {
+        $('#user-login-form').removeClass('hidden');
+        $('#user-signup-form').addClass('hidden');
+        $('#tab-btn-user-login').addClass('bg-white text-slate-900 shadow-sm').removeClass('text-slate-500');
+        $('#tab-btn-user-signup').removeClass('bg-white text-slate-900 shadow-sm').addClass('text-slate-500');
+      } else {
+        $('#user-login-form').addClass('hidden');
+        $('#user-signup-form').removeClass('hidden');
+        $('#tab-btn-user-signup').addClass('bg-white text-slate-900 shadow-sm').removeClass('text-slate-500');
+        $('#tab-btn-user-login').removeClass('bg-white text-slate-900 shadow-sm').addClass('text-slate-500');
+      }
+    }
+
+    $('#user-login-role').on('change', function () {
+      const isEmp = $(this).val() === 'employee';
+      $('#user-id-label').text(isEmp ? 'Employee ID' : 'Email Address');
+      $('#user-identifier').attr('placeholder', isEmp ? 'e.g. EMP001' : 'name@example.com');
+      showErr('err-user-id', '');
+    });
+
+    $('#su-pass').on('input', function () {
+      const { checks, score } = checkPasswordStrength($(this).val());
+      const pct = ['0%', '25%', '50%', '75%', '100%'][score];
+      const col = ['bg-slate-200', 'bg-rose-500', 'bg-amber-500', 'bg-sky-500', 'bg-emerald-500'][score];
+      const lbl = ['Too weak', 'Weak', 'Fair', 'Good', 'Strong'][score];
+      $('#su-pw-bar').css('width', pct).removeClass('bg-slate-200 bg-rose-500 bg-amber-500 bg-sky-500 bg-emerald-500').addClass(col);
+      $('#su-pw-text').text(lbl);
+      const mark = (id, ok) => $(id).toggleClass('text-emerald-600 font-semibold', ok).toggleClass('text-slate-400', !ok);
+      mark('#chk-len', checks.len);
+      mark('#chk-up', checks.up);
+      mark('#chk-num', checks.num);
+      mark('#chk-sym', checks.sym);
+    });
+
+    $('#admin-login-form').on('submit', function (e) {
+      e.preventDefault();
+      const role = $('#admin-login-role').val();
+      const u = $('#admin-username').val().trim();
+      const p = $('#admin-password').val();
+      showErr('err-admin-user', !u ? 'Username is required.' : '');
+      showErr('err-admin-pass', !p ? 'Password is required.' : '');
+      if (!u || !p) return;
+
+      const user = db.users.find(x => x.id === u && x.pass === p && x.role === role);
+      if (!user) return toast('Invalid staff credentials for selected role.', 'error');
+      currentUser = user;
+      $('#admin-login-screen').addClass('hidden');
+      initAdminApp();
+      toast(`Welcome, ${user.name}`);
+    });
+
+    $('#user-login-form').on('submit', function (e) {
+      e.preventDefault();
+      const role = $('#user-login-role').val();
+      const id = $('#user-identifier').val().trim();
+      const p = $('#user-password').val();
+      let ok = true;
+
+      if (!id) { showErr('err-user-id', 'This field is required.'); ok = false; }
+      else if (role === 'customer' && !isValidEmail(id)) { showErr('err-user-id', 'Please enter a valid email address.'); ok = false; }
+      else showErr('err-user-id', '');
+
+      if (!p) { showErr('err-user-pass', 'Password is required.'); ok = false; }
+      else showErr('err-user-pass', '');
+      if (!ok) return;
+
+      const user = db.users.find(x => x.id.toLowerCase() === id.toLowerCase() && x.pass === p && x.role === role);
+      if (!user) return toast('Invalid credentials for selected account type.', 'error');
+      currentUser = user;
+      $('#user-login-screen').addClass('hidden');
+      initUserApp();
+      toast(`Welcome, ${user.name}`);
+    });
+
+    $('#user-signup-form').on('submit', function (e) {
+      e.preventDefault();
+      const name = $('#su-name').val().trim();
+      const email = $('#su-email').val().trim();
+      const phone = $('#su-phone').val().trim();
+      const pass = $('#su-pass').val();
+      let ok = true;
+
+      if (name.length < 2) { showErr('err-su-name', 'Enter your full name.'); ok = false; } else showErr('err-su-name', '');
+      if (!isValidEmail(email)) { showErr('err-su-email', 'Invalid email format (e.g. name@example.com).'); ok = false; }
+      else if (db.users.find(u => u.id.toLowerCase() === email.toLowerCase())) { showErr('err-su-email', 'Email already exists.'); ok = false; }
+      else showErr('err-su-email', '');
+
+      if (!isValidPhone(phone)) { showErr('err-su-phone', 'Invalid phone format (09xxxxxxxxx or +959xxxxxxxxx).'); ok = false; } else showErr('err-su-phone', '');
+
+      const { score } = checkPasswordStrength(pass);
+      if (score < 4) { showErr('err-su-pass', 'Password must meet all 4 strength rules.'); ok = false; } else showErr('err-su-pass', '');
+      if (!ok) return;
+
+      db.users.push({
+        id: email, pass, name, phone, role: 'customer', dept: 'External', active: true,
+        dietary: { allergies: [], diets: [], goals: [] }
+      });
+      saveDB();
+      toast('Account created! Please sign in.');
+      switchUserAuthTab('login');
+      $('#user-login-role').val('customer').trigger('change');
+      $('#user-identifier').val(email);
+    });
+
+    function initAdminApp() {
+      $('#admin-app').removeClass('hidden');
+      $('#admin-user-name').text(currentUser.name);
+      $('#admin-user-role').text(currentUser.role);
+      $('#admin-avatar').text(currentUser.name[0]);
+      $('#today-date-badge').text(TODAY);
+      $('#cook-date-filter').val(TODAY);
+
+      const isKitchen = currentUser.role === 'kitchen';
+      $('.admin-only').toggleClass('hidden', isKitchen);
+      $('.kitchen-only').toggleClass('hidden', !isKitchen);
+      if (isKitchen) {
+        $('.admin-tab').addClass('hidden');
+        $('#tab-admin-cooking').removeClass('hidden');
+        $('.admin-nav-link').removeClass('active');
+        $('.admin-nav-link[data-tab="admin-cooking"]').addClass('active');
+      } else {
+        $('.admin-tab').addClass('hidden');
+        $('#tab-admin-dashboard').removeClass('hidden');
+        $('.admin-nav-link').removeClass('active');
+        $('.admin-nav-link[data-tab="admin-dashboard"]').addClass('active');
+      }
+      renderAdminDashboard();
+      renderCookingSummary();
+      renderCheckinList();
+      renderAdminFoods();
+      renderAdminMenus();
+      renderAdminAccounts();
+    }
+
+    $('#admin-nav').on('click', '.admin-nav-link', function () {
+      const tab = $(this).data('tab');
+      $('.admin-tab').addClass('hidden');
+      $('#tab-' + tab).removeClass('hidden');
+      $('.admin-nav-link').removeClass('active');
+      $(this).addClass('active');
+    });
+
+    function renderAdminDashboard() {
+      const todayOrders = db.orders.filter(o => o.date === TODAY && o.status !== 'Cancelled' && o.status !== 'Skipped');
+      const rev = db.orders.filter(o => o.paymentStatus === 'Paid').reduce((a, b) => a + b.price, 0);
+      const rated = db.orders.filter(o => o.rating);
+      const avg = rated.length ? (rated.reduce((a, b) => a + b.rating, 0) / rated.length).toFixed(1) : '4.8';
+
+      $('#kpi-today-orders').text(todayOrders.length);
+      $('#kpi-monthly-orders').text(db.orders.length);
+      $('#kpi-ext-rev').text(rev.toLocaleString() + ' MMK');
+      $('#kpi-avg-rating').text(avg + ' ★');
+
+      if (charts.trend) charts.trend.destroy();
+      charts.trend = new Chart(document.getElementById('trendChart'), {
+        type: 'line',
+        data: {
+          labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Today'],
+          datasets: [{ data: [12, 18, 15, 22, 20, todayOrders.length], borderColor: '#4f46e5', backgroundColor: 'rgba(79,70,229,0.1)', fill: true, tension: 0.35 }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+      });
+
+      if (charts.rating) charts.rating.destroy();
+      charts.rating = new Chart(document.getElementById('ratingChart'), {
+        type: 'bar',
+        data: {
+          labels: db.foods.map(f => f.name),
+          datasets: [{ data: [4.6, 4.9, 4.4, 4.8], backgroundColor: '#10b981', borderRadius: 6 }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { max: 5, beginAtZero: true } } }
+      });
+    }
+
+    $('#cook-date-filter').on('change', renderCookingSummary);
+    function renderCookingSummary() {
+      const d = $('#cook-date-filter').val() || TODAY;
+      const list = db.orders.filter(o => o.date === d && o.status !== 'Cancelled' && o.status !== 'Skipped');
+      const map = {};
+      list.forEach(o => {
+        const f = db.foods.find(x => x.id === o.foodId);
+        if (!f) return;
+        const k = f.id + '-' + o.isSub;
+        if (!map[k]) map[k] = { meal: o.meal, name: f.name, type: o.isSub ? 'Substitute' : 'Main', emp: 0, ext: 0 };
+        if (o.role === 'employee') map[k].emp += o.qty; else map[k].ext += o.qty;
+      });
+      const rows = Object.values(map);
+      const empSum = rows.reduce((s, r) => s + r.emp, 0);
+      const extSum = rows.reduce((s, r) => s + r.ext, 0);
+      $('#cook-kpi-total').text(empSum + extSum);
+      $('#cook-kpi-emp').text(empSum);
+      $('#cook-kpi-ext').text(extSum);
+      $('#cooking-table-body').html(rows.map(r => `<tr>
+        <td class="px-6 py-3">${r.meal}</td>
+        <td class="px-6 py-3 font-medium">${r.name}</td>
+        <td class="px-6 py-3"><span class="text-xs px-2 py-0.5 rounded-full font-semibold ${r.type === 'Substitute' ? 'bg-amber-50 text-amber-700' : 'bg-indigo-50 text-indigo-700'}">${r.type}</span></td>
+        <td class="px-6 py-3">${r.emp}</td>
+        <td class="px-6 py-3">${r.ext}</td>
+        <td class="px-6 py-3 font-bold">${r.emp + r.ext}</td>
+      </tr>`).join('') || '<tr><td colspan="6" class="px-6 py-4 text-center text-slate-400">No orders for selected date</td></tr>');
+    }
+
+    function exportCooking(ext) {
+      const rows = [['Meal', 'Dish', 'Type', 'Employee', 'External', 'Total']];
+      $('#cooking-table-body tr').each(function () {
+        const c = $(this).find('td');
+        if (c.length === 6) rows.push([c.eq(0).text(), c.eq(1).text(), c.eq(2).text(), c.eq(3).text(), c.eq(4).text(), c.eq(5).text()]);
+      });
+      const ws = XLSX.utils.aoa_to_sheet(rows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Summary');
+      XLSX.writeFile(wb, `cooking_summary_${$('#cook-date-filter').val() || TODAY}.${ext}`);
+      toast(`Exported .${ext}`);
+    }
+
+    let qrCamStream = null;
+    let qrScanRaf = null;
+
+    function stopQrCamera() {
+      if (qrScanRaf) { cancelAnimationFrame(qrScanRaf); qrScanRaf = null; }
+      if (qrCamStream) { qrCamStream.getTracks().forEach(t => t.stop()); qrCamStream = null; }
+      $('#qr-video').addClass('hidden');
+      $('#qr-cam-placeholder').removeClass('hidden');
+      $('#btn-toggle-cam').html('<i class="fa-solid fa-camera mr-1"></i> Start Camera');
+    }
+
+    async function toggleQrCamera() {
+      if (qrCamStream) { stopQrCamera(); return; }
+      try {
+        qrCamStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+        const video = document.getElementById('qr-video');
+        const canvas = document.getElementById('qr-scan-canvas');
+        const ctx = canvas.getContext('2d');
+        video.srcObject = qrCamStream;
+        $('#qr-video').removeClass('hidden');
+        $('#qr-cam-placeholder').addClass('hidden');
+        $('#btn-toggle-cam').html('<i class="fa-solid fa-stop mr-1"></i> Stop Camera');
+
+        const tick = () => {
+          if (!qrCamStream) return;
+          if (video.readyState === video.HAVE_ENOUGH_DATA) {
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+            const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            const code = jsQR(imgData.data, imgData.width, imgData.height, { inversionAttempts: 'dontInvert' });
+            if (code && code.data) {
+              $('#qr-manual-input').val(code.data.trim());
+              stopQrCamera();
+              verifyQR();
+              toast('QR Code scanned!');
+              return;
+            }
+          }
+          qrScanRaf = requestAnimationFrame(tick);
+        };
+        qrScanRaf = requestAnimationFrame(tick);
+      } catch (err) {
+        toast('Camera access denied or unavailable. Use manual code input.', 'error');
+      }
+    }
+
+    function verifyQR() {
+      const code = $('#qr-manual-input').val().trim().toUpperCase();
+      const o = db.orders.find(x => x.id.toUpperCase() === code || x.token.toUpperCase() === code);
+      const box = $('#qr-result-box');
+      if (!o) return box.html('<div class="text-center py-8 text-rose-600"><i class="fa-solid fa-circle-xmark text-4xl mb-2"></i><p class="font-bold">Invalid QR / Order Code</p></div>');
+      if (o.status === 'Cancelled' || o.status === 'Skipped') return box.html(`<div class="text-center py-8 text-rose-600"><i class="fa-solid fa-ban text-4xl mb-2"></i><p class="font-bold">Order ${o.status}</p></div>`);
+      if (o.status === 'Picked Up') return box.html('<div class="text-center py-8 text-amber-600"><i class="fa-solid fa-triangle-exclamation text-4xl mb-2"></i><p class="font-bold">Already Picked Up (Duplicate Rejected)</p></div>');
+
+      const f = db.foods.find(x => x.id === o.foodId);
+      const needsPay = o.role === 'customer' && o.paymentStatus === 'Unpaid';
+      box.html(`
+        <div class="space-y-4">
+          <div class="flex justify-between items-center">
+            <span class="font-mono font-bold text-lg">${o.id}</span>
+            <span class="text-xs px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700 font-semibold capitalize">${o.role}</span>
+          </div>
+          <p class="text-sm text-slate-600">Dish: <strong>${f ? f.name : '-'}</strong> &times; ${o.qty}</p>
+          <p class="text-sm text-slate-600">Total: <strong>${needsPay ? o.price.toLocaleString() + ' MMK' : 'Free'}</strong></p>
+          ${needsPay ? `
+            <button type="button" onclick="completePickup('${o.id}', 'Cash')" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold">Pay Cash &amp; Pick Up</button>
+          ` : `<button type="button" onclick="completePickup('${o.id}', 'Free')" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold">Confirm Picked Up</button>`}
+        </div>
+      `);
+    }
+
+    function completePickup(id, method) {
+      const o = db.orders.find(x => x.id === id);
+      o.status = 'Picked Up';
+      o.paymentStatus = method === 'Free' ? 'Free' : 'Paid';
+      o.paymentMethod = method;
+      o.scannedAt = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      saveDB();
+      $('#qr-manual-input').val('');
+      toast(`Checked in ${id} (${method})`);
+      $('#qr-result-box').html(`<div class="text-center py-8 text-emerald-600"><i class="fa-solid fa-circle-check text-4xl mb-2"></i><p class="font-bold">Checked In: ${id}</p><p class="text-xs text-slate-500 mt-1">Payment: ${o.paymentStatus} (${method})</p></div>`);
+      renderCheckinList();
+      renderAdminDashboard();
+    }
+
+    function renderCheckinList() {
+      const picked = db.orders.filter(o => o.status === 'Picked Up').slice().reverse();
+      $('#qr-checkin-count').text(`${picked.length} Picked Up`);
+      $('#qr-checkin-tbody').html(picked.map(o => {
+        const f = db.foods.find(x => x.id === o.foodId);
+        return `<tr>
+          <td class="px-6 py-3 font-mono font-bold text-slate-900">${o.id}</td>
+          <td class="px-6 py-3 capitalize">${o.role}</td>
+          <td class="px-6 py-3">${f ? f.name : '-'} &times; ${o.qty}</td>
+          <td class="px-6 py-3"><span class="text-xs px-2 py-0.5 rounded-full font-semibold bg-emerald-50 text-emerald-700">${o.paymentStatus} (${o.paymentMethod})</span></td>
+          <td class="px-6 py-3 text-xs text-slate-500">${o.scannedAt || 'Today'}</td>
+        </tr>`;
+      }).join('') || '<tr><td colspan="5" class="px-6 py-4 text-center text-slate-400">No pickups checked in yet.</td></tr>');
+    }
+
+    function renderAdminFoods() {
+      $('#admin-food-list').html(db.foods.map(f => `
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+          <div class="flex justify-between items-start mb-1">
+            <h4 class="font-bold text-slate-900">${f.name}</h4>
+            <span class="text-xs font-bold text-indigo-600">${f.price.toLocaleString()} MMK</span>
+          </div>
+          <p class="text-xs text-slate-500">${f.cat} &bull; ${f.meat} &bull; Spice: ${f.spice} &bull; Oil: ${f.oil}</p>
+        </div>
+      `).join(''));
+    }
+
+    function renderAdminMenus() {
+      $('#admin-menu-list').html(db.menus.map(m => {
+        const mains = (m.mainIds || []).map(id => db.foods.find(f => f.id === id)?.name).filter(Boolean).join(', ');
+        const subs = (m.subIds || []).map(id => db.foods.find(f => f.id === id)?.name).filter(Boolean).join(', ');
+        return `<div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+          <div class="flex items-center justify-between mb-2">
+            <p class="font-bold text-slate-900">${m.date} &bull; ${m.meal}</p>
+            <span class="text-xs px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-700 font-semibold">Cutoff ${m.cutoff}</span>
+          </div>
+          <p class="text-xs text-slate-600"><strong>Main Dishes:</strong> ${mains || '-'}</p>
+          <p class="text-xs text-slate-500 mt-1"><strong>Substitutes:</strong> ${subs || '-'}</p>
+        </div>`;
+      }).join(''));
+    }
+
+    function renderAdminAccounts() {
+      $('#admin-accounts-body').html(db.users.map(u => `<tr>
+        <td class="px-6 py-3 font-medium">${u.name}</td>
+        <td class="px-6 py-3 text-slate-500 font-mono text-xs">${u.id}</td>
+        <td class="px-6 py-3">${u.phone || '-'}</td>
+        <td class="px-6 py-3 capitalize">${u.role}</td>
+        <td class="px-6 py-3"><span class="text-xs px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-semibold">${u.active ? 'Active' : 'Inactive'}</span></td>
+      </tr>`).join(''));
+    }
+
+    function initUserApp() {
+      $('#user-app').removeClass('hidden');
+      $('#u-avatar').text(currentUser.name[0]);
+      $('#u-sidebar-name, #u-welcome-name').text(currentUser.name);
+      $('#u-sidebar-role').text(currentUser.role === 'employee' ? 'Employee • Free' : 'Customer • Paid');
+      $('#u-dashboard-sub').text(currentUser.role === 'employee' ? 'Company-covered daily meals' : 'Pay on pickup via Cash or KPay');
+      $('#prof-name').val(currentUser.name);
+      $('#prof-phone').val(currentUser.phone || '');
+      $('#prof-header-name').text(currentUser.name);
+      const isEmp = currentUser.role === 'employee';
+      $('#prof-role-badge').text(isEmp ? 'Company Employee (Free)' : 'External Customer (Paid)');
+      $('#prof-emp-id-wrap, #prof-dept-wrap').toggleClass('hidden', !isEmp);
+      $('#prof-email-wrap').toggleClass('hidden', isEmp);
+      if (isEmp) {
+        $('#prof-emp-id').val(currentUser.id);
+        $('#prof-dept').val(currentUser.dept || 'General');
+      } else {
+        $('#prof-email').val(currentUser.id);
+      }
+      if (currentUser.avatar) {
+        $('#prof-avatar-img, #u-avatar-img').attr('src', currentUser.avatar).removeClass('hidden');
+        $('#prof-avatar-fallback, #u-avatar').addClass('hidden');
+      } else {
+        $('#prof-avatar-img, #u-avatar-img').addClass('hidden');
+        $('#prof-avatar-fallback, #u-avatar').text(currentUser.name[0]).removeClass('hidden');
+      }
+
+      const dates = [...new Set(db.menus.map(m => m.date))];
+      $('#user-date-filter').html(dates.map(d => `<option value="${d}" ${d === TODAY ? 'selected' : ''}>${d === TODAY ? d + ' (Today)' : d}</option>`).join(''));
+      loadDietaryForm();
+      renderUserDashboard();
+      renderUserMenu();
+      renderUserOrders();
+      switchUserTab('user-dashboard');
+    }
+
+    function switchUserTab(tab) {
+      $('.user-tab').addClass('hidden');
+      $('#utab-' + tab).removeClass('hidden');
+      $('.user-nav-link').removeClass('active');
+      $(`.user-nav-link[data-utab="${tab}"]`).addClass('active');
+    }
+    $('.user-nav-link').on('click', function () { switchUserTab($(this).data('utab')); });
+
+    function renderUserDashboard() {
+      const my = db.orders.filter(o => o.userId === currentUser.id);
+      const d = currentUser.dietary || { allergies: [], diets: [], goals: [] };
+      $('#u-kpi-confirmed').text(my.filter(o => o.status === 'Confirmed').length);
+      $('#u-kpi-picked').text(my.filter(o => o.status === 'Picked Up').length);
+      $('#u-kpi-cancelled').text(my.filter(o => o.status === 'Cancelled' || o.status === 'Skipped').length);
+      $('#u-kpi-tags').text(d.allergies.length + d.diets.length + d.goals.length);
+      $('#u-recent-orders').html(my.slice(-4).reverse().map(o => {
+        const f = db.foods.find(x => x.id === o.foodId);
+        const badgeCls = o.status === 'Confirmed' ? 'bg-emerald-100 text-emerald-700'
+          : o.status === 'Picked Up' ? 'bg-indigo-100 text-indigo-700'
+          : o.status === 'Cancelled' ? 'bg-rose-100 text-rose-700'
+          : 'bg-amber-100 text-amber-700';
+        return `<div class="flex justify-between items-center p-3.5 rounded-xl bg-slate-50 border border-slate-100 hover:bg-white hover:shadow-sm transition">
+          <div>
+            <p class="text-sm font-semibold text-slate-900">${o.status === 'Skipped' ? 'Skipped Meal' : (f ? f.name : 'Meal')}${o.isSub ? ' <span class="text-[11px] font-normal text-slate-500">(Side / Sub)</span>' : ''}</p>
+            <p class="text-xs text-slate-500">${o.date} &bull; ${o.meal} &bull; <span class="font-mono">${o.id}</span></p>
+          </div>
+          <span class="text-xs px-2.5 py-1 rounded-full font-semibold ${badgeCls}">${o.status}</span>
+        </div>`;
+      }).join('') || '<p class="text-xs text-slate-400">No recent orders yet.</p>');
+    }
+
+    function evaluateFood(food) {
+      const d = currentUser.dietary || { allergies: [], diets: [], goals: [] };
+      const hit = (food.allergens || []).filter(a => d.allergies.includes(a));
+      if (hit.length) return { status: 'red', label: `Allergy Warning (${hit.join(', ')})`, cls: 'bg-rose-50 text-rose-700 border border-rose-200' };
+
+      const cautions = [];
+      if (d.diets.includes('No Pork') && food.meat === 'Pork') cautions.push('Contains Pork');
+      if (d.diets.includes('No Beef') && food.meat === 'Beef') cautions.push('Contains Beef');
+      if (d.diets.includes('Vegetarian') && food.meat !== 'Vegetarian') cautions.push('Non-Veg');
+      if (d.diets.includes('Halal') && food.meat === 'Pork') cautions.push('Non-Halal');
+      if (d.goals.includes('Low Oil') && food.oil === 'High') cautions.push('High Oil');
+      if (d.goals.includes('Low Spice') && food.spice === 'High') cautions.push('High Spice');
+      if (cautions.length) return { status: 'yellow', label: `Avoid / Caution (${cautions.join(', ')})`, cls: 'bg-amber-50 text-amber-700 border border-amber-200' };
+
+      return { status: 'green', label: 'Recommended', cls: 'bg-emerald-50 text-emerald-700 border border-emerald-200' };
+    }
+
+    $('#user-date-filter, #user-meal-filter').on('change', renderUserMenu);
+    function renderUserMenu() {
+      const date = $('#user-date-filter').val();
+      const mealF = $('#user-meal-filter').val();
+      const menus = db.menus.filter(m => m.date === date && (mealF === 'All' || m.meal === mealF));
+      const isEmp = currentUser.role === 'employee';
+
+      const disclaimer = `<div class="bg-amber-50 border border-amber-200 rounded-xl px-4 py-3 text-xs text-amber-900 flex items-center gap-2">
+        <i class="fa-solid fa-triangle-exclamation text-amber-500"></i>
+        <span>သတိပြုရန် - ဤအကြံပြုချက်များသည် အစားအသောက်ရွေးချယ်မှု အကူအညီသာဖြစ်ပြီး ဆေးဘက်ဆိုင်ရာ ဆရာဝန်အကြံပြုချက် အစားထိုးမဟုတ်ပါ။</span>
+      </div>`;
+
+      const renderDishCard = (f, m, isSub, isClosed) => {
+        if (!f) return '';
+        const ev = evaluateFood(f);
+        const borderCol = ev.status === 'red' ? 'border-rose-300' : ev.status === 'yellow' ? 'border-amber-300' : 'border-emerald-300';
+        const btnCol = isClosed ? 'bg-slate-200 text-slate-400 cursor-not-allowed' : (isSub ? 'bg-emerald-600 hover:bg-emerald-700 text-white' : 'bg-blue-600 hover:bg-blue-700 text-white');
+        const btnText = isClosed ? 'Cutoff Closed' : (isSub ? 'Order Substitute' : 'Order Now');
+        return `<div class="bg-white border ${borderCol} rounded-xl p-4 flex flex-col justify-between shadow-sm">
+          <div>
+            <div class="flex items-start justify-between gap-2">
+              <h4 class="font-bold text-slate-900 text-base">${f.name}</h4>
+              <span class="text-[11px] px-2.5 py-0.5 rounded-full font-semibold whitespace-nowrap ${ev.cls}">${ev.label}</span>
+            </div>
+            <p class="text-xs text-slate-500 mt-1">${f.ingredients || ''}</p>
+            <div class="flex flex-wrap gap-1.5 mt-2.5 text-[11px]">
+              <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-medium">Meat: ${f.meat}</span>
+              <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-medium">Oil: ${f.oil}</span>
+              <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-medium">Spice: ${f.spice}</span>
+              <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-medium">Salt: ${f.salt}</span>
+              ${(f.allergens || []).map(a => `<span class="px-2 py-0.5 rounded bg-rose-50 text-rose-600 border border-rose-200 font-semibold"><i class="fa-solid fa-triangle-exclamation mr-1"></i>${a} Allergy</span>`).join('')}
+            </div>
+          </div>
+          <div class="flex items-center justify-between gap-2 mt-4 pt-3 border-t border-slate-100">
+            <span class="text-sm font-bold text-blue-600">${isEmp ? 'Free (Company Covered)' : f.price.toLocaleString() + ' Ks (Pay on Pickup)'}</span>
+            <div class="flex items-center gap-2">
+              ${!isEmp ? `<input type="number" min="1" max="10" value="1" ${isClosed ? 'disabled' : ''} id="qty-${m.id}-${f.id}" class="w-14 px-2 py-1 rounded-lg border border-slate-200 text-xs text-center font-semibold" />` : ''}
+              <button type="button" ${isClosed ? 'disabled' : ''} onclick="placeOrder('${m.date}','${m.meal}','${f.id}',${isSub},'${m.id}')" class="px-4 py-1.5 rounded-lg ${btnCol} text-xs font-semibold transition">${btnText}</button>
+            </div>
+          </div>
+        </div>`;
+      };
+
+      const nowTime = new Date().toTimeString().slice(0, 5);
+      $('#user-menu-container').html(disclaimer + menus.map(m => {
+        const isClosed = m.date < TODAY || (m.date === TODAY && nowTime > m.cutoff);
+        const mains = (m.mainIds || []).map(id => db.foods.find(f => f.id === id));
+        const subs = (m.subIds || []).map(id => db.foods.find(f => f.id === id));
+        return `<div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
+          <div class="bg-slate-900 text-white px-5 py-3 flex items-center justify-between">
+            <span class="font-bold text-sm"><i class="fa-regular fa-calendar mr-2"></i>${m.date} &mdash; ${m.meal.toUpperCase()}</span>
+            <span class="text-xs px-2.5 py-1 rounded-full font-semibold ${isClosed ? 'bg-rose-500/20 text-rose-300' : 'bg-sky-500/20 text-sky-300'}"><i class="fa-regular fa-clock mr-1"></i>Cutoff: ${m.cutoff} ${isClosed ? '(Closed)' : '(Open)'}</span>
+          </div>
+          <div class="p-5 space-y-5">
+            <div>
+              <h3 class="font-bold text-sm text-slate-800 mb-3">🍲 Today's Main Dishes (အဓိကဟင်းများ)</h3>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">${mains.map(f => renderDishCard(f, m, false, isClosed)).join('')}</div>
+            </div>
+            <div>
+              <h3 class="font-bold text-sm text-slate-800 mb-3">🥗 Standard Substitute Dishes (အစားထိုးဟင်းများ)</h3>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">${subs.map(f => renderDishCard(f, m, true, isClosed)).join('')}</div>
+            </div>
+          </div>
+        </div>`;
+      }).join(''));
+    }
+
+    function placeOrder(date, meal, foodId, isSub, menuId) {
+      const f = db.foods.find(x => x.id === foodId);
+      const isEmp = currentUser.role === 'employee';
+      const qty = isEmp ? 1 : (Number($(`#qty-${menuId}-${foodId}`).val()) || 1);
+
+      if (isEmp) {
+        // Breakfast: 1 item total per employee; Lunch: 1 Main + 1 Side/Substitute
+        const existingSlot = db.orders.find(o =>
+          o.userId === currentUser.id && o.date === date && o.meal === meal &&
+          o.status === 'Confirmed' && (meal === 'Breakfast' || o.isSub === isSub)
+        );
+        if (existingSlot) {
+          existingSlot.foodId = foodId;
+          existingSlot.isSub = isSub;
+          saveDB();
+          toast(meal === 'Breakfast'
+            ? `Updated your Breakfast order to ${f.name}`
+            : `Updated your ${isSub ? 'Side/Substitute' : 'Main'} dish to ${f.name}`);
+          renderUserDashboard();
+          renderUserOrders();
+          return;
+        }
+      }
+
+      const id = 'ORD-' + (1001 + db.orders.length);
+      db.orders.push({
+        id, token: 'TK-' + Math.random().toString(36).slice(2, 8).toUpperCase(),
+        userId: currentUser.id, role: currentUser.role, date, meal, foodId, isSub, qty,
+        price: isEmp ? 0 : f.price * qty, status: 'Confirmed',
+        paymentStatus: isEmp ? 'Free' : 'Unpaid', paymentMethod: '-'
+      });
+      saveDB();
+      toast(`Order confirmed (${id})`);
+      renderUserDashboard();
+      renderUserOrders();
+    }
+
+    function renderUserOrders() {
+      const my = db.orders.filter(o => o.userId === currentUser.id).slice().reverse();
+      const confirmed = my.filter(o => o.status === 'Confirmed');
+      const others = my.filter(o => o.status !== 'Confirmed');
+
+      // Group Confirmed orders by Date + MealType (1 QR Ticket per Meal Session)
+      const groups = {};
+      confirmed.forEach(o => {
+        const key = `${o.date}__${o.meal}`;
+        if (!groups[key]) groups[key] = { date: o.date, meal: o.meal, orders: [], total: 0, token: o.token, primaryId: o.id, role: o.role, paymentStatus: o.paymentStatus };
+        groups[key].orders.push(o);
+        groups[key].total += o.price;
+      });
+
+      const nowTime = new Date().toTimeString().slice(0, 5);
+      const groupCards = Object.values(groups).map(g => {
+        const menu = db.menus.find(m => m.date === g.date && m.meal === g.meal);
+        const canCancel = menu && (g.date > TODAY || (g.date === TODAY && nowTime <= menu.cutoff));
+        const itemsHtml = g.orders.map(o => {
+          const f = db.foods.find(x => x.id === o.foodId);
+          return `<div class="flex justify-between text-xs text-slate-700 py-0.5">
+            <span>&bull; ${f ? f.name : '-'} &times; ${o.qty}</span>
+            <span>${o.role === 'customer' ? o.price.toLocaleString() + ' MMK' : 'Free'}</span>
+          </div>`;
+        }).join('');
+        return `<div class="bg-white p-5 rounded-2xl border border-emerald-200 shadow-sm">
+          <div class="flex justify-between items-center mb-2">
+            <span class="font-bold text-slate-900">${g.meal} <span class="text-xs font-normal text-slate-500">(${g.date})</span></span>
+            <span class="text-xs px-2.5 py-0.5 rounded-full font-semibold bg-emerald-50 text-emerald-700">Confirmed (${g.orders.length} item${g.orders.length > 1 ? 's' : ''})</span>
+          </div>
+          <div class="bg-slate-50 rounded-xl p-3 mb-3 space-y-1">${itemsHtml}</div>
+          <div class="flex justify-between items-center text-sm font-bold text-slate-900 mb-3">
+            <span>Total</span>
+            <span class="text-emerald-700">${g.role === 'customer' ? g.total.toLocaleString() + ' MMK (' + g.paymentStatus + ')' : 'Free (Company Covered)'}</span>
+          </div>
+          <div class="flex gap-2">
+            <button type="button" onclick="showQR('${g.primaryId}','${g.token}')" class="flex-1 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">Show 1 QR Ticket</button>
+            ${canCancel ? `<button type="button" onclick="cancelMealGroup('${g.date}','${g.meal}')" class="flex-1 py-2 rounded-xl border border-slate-200 hover:bg-rose-50 text-rose-600 text-xs font-semibold">Cancel All</button>` : `<span class="flex-1 py-2 text-center rounded-xl bg-slate-100 text-slate-400 text-xs font-semibold">Cutoff Passed</span>`}
+          </div>
+        </div>`;
+      }).join('');
+
+      const otherCards = others.map(o => {
+        const f = db.foods.find(x => x.id === o.foodId);
+        return `<div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm opacity-85">
+          <div class="flex justify-between mb-2">
+            <span class="font-mono font-bold text-slate-900">${o.id}</span>
+            <span class="text-xs px-2.5 py-0.5 rounded-full font-semibold ${o.status === 'Cancelled' ? 'bg-rose-50 text-rose-600' : 'bg-indigo-50 text-indigo-700'}">${o.status}</span>
+          </div>
+          <p class="text-sm font-medium text-slate-800">${f ? f.name : '-'} &bull; ${o.meal} (${o.date})</p>
+          <p class="text-xs text-slate-500 mt-0.5">${o.role === 'customer' ? o.price.toLocaleString() + ' MMK (' + o.paymentStatus + ')' : 'Free'}</p>
+        </div>`;
+      }).join('');
+
+      $('#user-orders-list').html(groupCards || '<div class="col-span-full bg-white p-8 rounded-2xl border border-slate-200 text-center text-sm text-slate-400">No active QR tickets. Confirmed meals will appear here.</div>');
+      $('#user-history-list').html(otherCards || '<div class="col-span-full bg-white p-8 rounded-2xl border border-slate-200 text-center text-sm text-slate-400">No past order history yet.</div>');
+    }
+
+    function switchOrderView(view) {
+      const isActive = view === 'active';
+      $('#user-orders-list').toggleClass('hidden', !isActive);
+      $('#user-history-list').toggleClass('hidden', isActive);
+      $('#btn-ord-active').toggleClass('bg-emerald-600 text-white', isActive).toggleClass('text-slate-600 hover:bg-slate-50', !isActive);
+      $('#btn-ord-history').toggleClass('bg-emerald-600 text-white', !isActive).toggleClass('text-slate-600 hover:bg-slate-50', isActive);
+    }
+
+    function cancelMealGroup(date, meal) {
+      db.orders.filter(o => o.userId === currentUser.id && o.date === date && o.meal === meal && o.status === 'Confirmed')
+        .forEach(o => { o.status = 'Cancelled'; });
+      saveDB();
+      toast(`${meal} (${date}) orders cancelled`);
+      renderUserDashboard();
+      renderUserOrders();
+    }
+
+    function cancelOrder(id) {
+      const o = db.orders.find(x => x.id === id);
+      o.status = 'Cancelled';
+      saveDB();
+      toast('Order cancelled');
+      renderUserDashboard();
+      renderUserOrders();
+    }
+
+    function showQR(id, token) {
+      $('#modal-qr-code').text(id);
+      $('#qrcode-canvas').empty();
+      new QRCode(document.getElementById('qrcode-canvas'), { text: token, width: 160, height: 160 });
+      $('#qr-modal').removeClass('hidden');
+    }
+
+    function loadDietaryForm() {
+      const d = currentUser.dietary || { allergies: [], diets: [], goals: [] };
+      $('#dietary-form input').prop('checked', false);
+      d.allergies.forEach(v => $(`#dietary-form input[name="allergy"][value="${v}"]`).prop('checked', true));
+      d.diets.forEach(v => $(`#dietary-form input[name="diet"][value="${v}"]`).prop('checked', true));
+      d.goals.forEach(v => $(`#dietary-form input[name="goal"][value="${v}"]`).prop('checked', true));
+    }
+
+    $('#dietary-form').on('submit', function (e) {
+      e.preventDefault();
+      currentUser.dietary = {
+        allergies: $('#dietary-form input[name="allergy"]:checked').map((_, el) => el.value).get(),
+        diets: $('#dietary-form input[name="diet"]:checked').map((_, el) => el.value).get(),
+        goals: $('#dietary-form input[name="goal"]:checked').map((_, el) => el.value).get()
+      };
+      const u = db.users.find(x => x.id === currentUser.id);
+      if (u) u.dietary = currentUser.dietary;
+      saveDB();
+      toast('Dietary profile saved!');
+      renderUserDashboard();
+      renderUserMenu();
+    });
+
+    $('#prof-photo-input').on('change', function (e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (ev) {
+        currentUser.avatar = ev.target.result;
+        const u = db.users.find(x => x.id === currentUser.id);
+        if (u) u.avatar = ev.target.result;
+        saveDB();
+        $('#prof-avatar-img, #u-avatar-img').attr('src', ev.target.result).removeClass('hidden');
+        $('#prof-avatar-fallback, #u-avatar').addClass('hidden');
+        toast('Profile photo updated!');
+      };
+      reader.readAsDataURL(file);
+    });
+
+    $('#profile-update-form').on('submit', function (e) {
+      e.preventDefault();
+      const phone = $('#prof-phone').val().trim();
+      if (!isValidPhone(phone)) return toast('Invalid phone number format (09xxxxxxxxx or +959xxxxxxxxx)', 'error');
+      currentUser.name = $('#prof-name').val().trim();
+      currentUser.phone = phone;
+      const u = db.users.find(x => x.id === currentUser.id);
+      if (u) { u.name = currentUser.name; u.phone = phone; }
+      $('#u-sidebar-name, #u-welcome-name, #prof-header-name').text(currentUser.name);
+      saveDB();
+      toast('Profile updated!');
+    });
+  </script>
+</body>
+</html>

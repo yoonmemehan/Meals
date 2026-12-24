@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="MealPlan.Api/MealPlan.Api.csproj" />
+  <Project Path="MealPlan.Domain/MealPlan.Domain.csproj" />
+  <Project Path="Meals.Web/Meals.Web.csproj" />
+</Solution>
